@@ -781,7 +781,7 @@ namespace BillingOther.Accounts
                         {
 
                         }
-                        else if (int.Parse(ProjectID) == 373 || int.Parse(ProjectID) == 385 || int.Parse(ProjectID) == 442 || int.Parse(ProjectID) == 531 || int.Parse(ProjectID) == 584 || int.Parse(ProjectID) == 672)
+                        else if (int.Parse(ProjectID) == 373 || int.Parse(ProjectID) == 385 || int.Parse(ProjectID) == 442 || int.Parse(ProjectID) == 531 || int.Parse(ProjectID) == 584 || int.Parse(ProjectID) == 672 || int.Parse(ProjectID) == 681)
                         {
                             DataTable dtDyn = new DataTable();
                             dtDyn.Columns.Add("FTE Hours");

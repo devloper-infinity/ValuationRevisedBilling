@@ -449,6 +449,38 @@ namespace BillingOther.Accounts
             }
             return dt;
         }
+
+        private static int CountFteWorkingRows(DataTable billing, DataTable averages, string legacyColumn)
+        {
+            if (billing != null && billing.Columns.Contains(legacyColumn))
+                return billing.AsEnumerable().Count(r => !String.Equals(Convert.ToString(r[legacyColumn]), "Holiday", StringComparison.OrdinalIgnoreCase) && !String.IsNullOrWhiteSpace(Convert.ToString(r[legacyColumn])));
+            if (averages != null && averages.Rows.Count > 0)
+                return averages.AsEnumerable().Count(r => !averages.Columns.Contains("AverageFTE") || r["AverageFTE"] != DBNull.Value);
+            if (billing != null && billing.Columns.Contains("AssignTarget"))
+                return billing.AsEnumerable().Count(r => !String.Equals(Convert.ToString(r["AssignTarget"]), "Holiday", StringComparison.OrdinalIgnoreCase));
+            return billing == null ? 0 : billing.Rows.Count;
+        }
+
+        private static decimal GetAverageBilledFte(DataTable details)
+        {
+            if (details == null) return 0;
+            string columnName = details.Columns.Contains("Billed FTE Revised") ? "Billed FTE Revised" : "Billed FTE Revised";
+            if (!details.Columns.Contains(columnName)) return 0;
+            List<decimal> billedFte = details.AsEnumerable()
+                .Where(row => row[columnName] != DBNull.Value)
+                .Select(row => Convert.ToString(row[columnName]))
+                .Where(value => !String.IsNullOrWhiteSpace(value) && !String.Equals(value, "Holiday", StringComparison.OrdinalIgnoreCase))
+                .Select(Convert.ToDecimal)
+                .ToList();
+            return billedFte.Count == 0 ? 0 : billedFte.Average();
+        }
+
+        private static bool UseBilledFteAverageCalculation(string billingPeriod)
+        {
+            DateTime startDate;
+            return DateTime.TryParse(billingPeriod.Split('~')[0].Trim(), out startDate)
+                && startDate >= new DateTime(2026, 7, 1);
+        }
         public void BindFTEReport()
         {
             DataTable dtDyn = new DataTable();
@@ -521,7 +553,10 @@ namespace BillingOther.Accounts
                         dtDyn.Rows.Add(dr);
                     }
                 }
-            }
+
+            
+
+                }
             else if (int.Parse(ProjectID) == 465 || int.Parse(ProjectID) == 353 || int.Parse(ProjectID) == 123 || int.Parse(ProjectID) == 155 || int.Parse(ProjectID) == 435 || int.Parse(ProjectID) == 434 || int.Parse(ProjectID) == 440 || int.Parse(ProjectID) == 354 || int.Parse(ProjectID) == 392 || int.Parse(ProjectID) == 386 || int.Parse(ProjectID) == 203 || int.Parse(ProjectID) == 400 || int.Parse(ProjectID) == 280 || int.Parse(ProjectID) == 337 || int.Parse(ProjectID) == 393 || int.Parse(ProjectID) == 632)
             {
                 DataTable dtRate = GetCostingDetailsFTE(int.Parse(ProjectID));
